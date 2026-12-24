@@ -1422,7 +1422,9 @@
     const near = solid.pick(items.map(it => ({ ...it, id: list.indexOf(it.el) + 1 })), x - box.left, y - box.top, 16);
     const hits = Object.entries(near).map(([id, d]) => ({ el: list[id - 1], part: list[id - 1].dataset.part, d })).sort((a, b) => a.d - b.d);
     if (!hits.length) return null;
-    const first = hits[0].d < 1 ? hits[0] : null, organ = hits.find(h => HALO[h.part] && h.d < 10), rim = hits.find(h => h.part === "membrane" && h.d < (first && first.part === "wall" ? 6 : 13));
+    // 가까운 곳을 눌러도 알아듣는 거리. 폰처럼 그림이 작으면 함께 줄여야 구조 사이의 세포질도 눌린다
+    const k = Math.min(1, box.width / 600);
+    const first = hits[0].d < 1 ? hits[0] : null, organ = hits.find(h => HALO[h.part] && h.d < 10 * k * k), rim = hits.find(h => h.part === "membrane" && h.d < (first && first.part === "wall" ? 6 : 13 * k));
     if (first && HALO[first.part]) return first.el;
     if (first && first.part === "membrane") return first.el;
     return (organ || rim || hits[0]).el;
@@ -2678,10 +2680,10 @@
     remember("result", 0, true);
     const mine = me ? [node("p", { class: "help" }, `학번 ${me.id} · `, node("span", { id: "sync", "aria-live": "polite" }, syncText()))] : [];
     if (!wrong.length) return testScreen(true, node("h2", { class: "big done" }, node("span", { "aria-hidden": "true" }, "✓"), "완전학습 달성"),
-      node("p", {}, `${all}가지 내용을 모두 맞혔어요.`),
+      node("p", { class: "big" }, "모두 다 맞혔어요. 축하합니다"),
       node("p", { class: "big" }, `처음에 맞힌 문제 ${first} / ${all}`),
       ...(missed.length ? [node("p", {}, "다시 배워서 맞힌 내용이에요."), topicList(missed)] : []), ...mine,
-      node("div", { class: "nav" }, node("button", { class: "main", on: closeTest }, "살펴보기로 돌아가기")));
+      node("div", { class: "nav" }, node("button", { class: "main", on: me ? logOut : closeTest }, "나가기")));
     testScreen(true, node("h2", {}, round ? "다시 풀기를 마쳤어요" : "평가를 마쳤어요"),
       node("p", { class: "big" }, round ? `지금까지 맞힌 내용 ${all - wrong.length} / ${all}` : `처음에 맞힌 문제 ${first} / ${all}`),
       node("p", {}, "틀린 문제의 내용이에요. 장면을 다시 보고 풀어 보세요."),
