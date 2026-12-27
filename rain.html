@@ -28,8 +28,6 @@
   .wrap{max-width:1500px;margin:0 auto;padding:1.2rem 1rem 2rem;}
 
   header{margin-bottom:.9rem;}
-  .eyebrow{margin:0 0 .2rem;font-size:.85rem;font-weight:700;color:var(--sea);letter-spacing:.02em;}
-  h1{margin:0 0 .3rem;font-size:clamp(1.5rem,2.6vw,2.3rem);line-height:1.25;text-wrap:balance;}
   header p{margin:0;color:var(--ink-dim);max-width:70ch;}
 
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 20rem;gap:.9rem;align-items:start;}
@@ -96,22 +94,11 @@
   }
   .tab:hover{border-color:var(--warm);color:var(--ink);}
   .tab[aria-pressed=true]{background:var(--warm);border-color:var(--warm);color:#fff;}
-  .step-body{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
-  @media (max-width:900px){.step-body{grid-template-columns:1fr;}}
   .box{border-radius:12px;padding:.85rem 1rem;}
   .box h3{margin:0 0 .35rem;font-size:.85rem;letter-spacing:.02em;}
-  .box p{margin:0;font-size:1.05rem;}
-  .box.sheet{background:var(--sea-soft);}
-  .box.sheet h3{color:var(--sea);}
   .box.look{background:var(--warm-soft);}
   .box.look h3{color:var(--warm);}
   .box.look ul{margin:0;padding-left:1.2rem;font-size:1.05rem;}
-  .blank{
-    display:inline-block;min-width:5.5em;height:1.5em;vertical-align:middle;margin:0 .15em;
-    background:#fff;border:2px dashed var(--sea);border-radius:6px;
-  }
-  .blank.s{min-width:3.5em;}
-  .blank.l{min-width:8em;}
 
   footer{margin-top:.9rem;font-size:.8rem;color:var(--ink-dim);}
   footer p{margin:.15rem 0;}
@@ -120,9 +107,7 @@
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">기후변화 · 학생 활동지(3) [자료 5] 2번</p>
-    <h1>뜨거워진 남해 바다, 물폭탄이 된 하늘</h1>
-    <p>남해의 해수온을 바꾸어 보면서 바다, 산, 하늘에서 일어나는 변화를 관찰하고 활동지의 빈칸을 채워 봅시다.</p>
+    <p>남해의 수온을 바꾸어 보면서 바다, 산, 높은 상공에서 일어나는 변화를 관찰하고 활동지의 빈칸을 채워 봅시다.</p>
   </header>
 
   <div class="layout">
@@ -133,7 +118,7 @@
     <aside class="card side">
       <div>
         <div class="temp-row">
-          <h2><label for="temp">남해 해수온</label></h2>
+          <h2><label for="temp">남해 수온</label></h2>
           <div class="temp-val"><span id="tempVal">22.1</span><small>℃</small></div>
         </div>
         <input type="range" id="temp" min="20" max="30" step="0.1" value="22.1">
@@ -174,17 +159,14 @@
       <button class="tab" data-s="1" aria-pressed="false">① 바다</button>
       <button class="tab" data-s="2" aria-pressed="false">② 산</button>
       <button class="tab" data-s="3" aria-pressed="false">③ 높은 상공</button>
-      <button class="tab" data-s="4" aria-pressed="false">④ 지상</button>
     </div>
     <div class="step-body">
-      <div class="box sheet"><h3>활동지 문장</h3><p id="sheet"></p></div>
       <div class="box look"><h3>이렇게 관찰해요</h3><ul id="look"></ul></div>
     </div>
   </section>
 
   <footer>
     <p>※ 이 화면은 원리를 보여 주는 모형입니다. 구름의 두께와 비의 세기는 실제 예보 값이 아닙니다. 최대 수증기량은 바다 바로 위 공기가 해수온만큼 데워졌다고 가정한 값입니다.</p>
-    <p>해수온 자료: 한국해양자료센터(KODC) 정선해양조사자료, 남해안 표층 6~8월 평균 (교재 [자료 6] 자료 A)</p>
   </footer>
 </div>
 
@@ -195,20 +177,13 @@
   var TERR=[[540,640],[600,622],[680,560],[760,490],[820,440],[880,482],[940,512],[1000,502]];
 
   var STEPS=[
-    {sheet:'활동지의 흐름도는 <b>아래(①)에서 위(④)로</b> 읽습니다. 단계 버튼을 누르면 그 단계가 일어나는 곳이 표시됩니다.',
-     look:['해수온을 22.1℃에 두고 바다, 산, 하늘을 살펴봅니다.','해수온을 24.1℃, 30℃로 올리면 무엇이 달라지는지 비교합니다.']},
+    {look:['해수온을 22.1℃에 두고 바다, 산, 높은 상공을 살펴봅니다.','해수온을 24.1℃, 30℃로 올리면 무엇이 달라지는지 비교합니다.']},
     {region:[0,460,560,260],
-     sheet:'남해안 해수온이 올라가면 바닷물의 <span class="blank s"></span>량이 급증하여 대기 중에 <span class="blank"></span>한 공기가 대량으로 형성',
      look:['해수온을 올리면 바다 표면에서 떠오르는 입자의 수가 어떻게 달라지나요?','바다 바로 위 공기의 온도와 수증기의 양은 어떻게 될까요?']},
     {region:[530,385,330,260],
-     sheet:'남풍을 타고 유입된 다량의 수증기가 경남의 해안 산지나 내륙 산맥에 부딪히면, 경사면을 따라 공기가 강제로 <span class="blank s"></span>',
      look:['바다 위를 지나온 입자가 산을 만나면 어느 방향으로 움직이나요?','화살표의 방향을 따라가 봅니다.']},
     {region:[560,8,440,440],
-     sheet:'공기가 급격히 높은 상공으로 치솟으며 찬 공기를 만나 <span class="blank s"></span>하여 수직으로 발달하는 거대한 <span class="blank"></span> 형성',
-     look:['점선(찬 공기) 위로 올라간 입자는 모양이 어떻게 바뀌나요?','해수온을 올리면 구름의 두께와 색은 어떻게 달라지나요?']},
-    {region:[630,392,340,290],
-     sheet:'경남 지역에 짧은 시간 동안 막대한 양의 비를 쏟아붓는 <span class="blank l"></span> 발생',
-     look:['비는 넓은 지역에 고르게 내리나요, 좁은 지역에 집중되나요?','해수온에 따라 비의 세기는 어떻게 달라지나요?']}
+     look:['높은 상공으로 올라간 입자는 모양이 어떻게 바뀌나요?','해수온을 올리면 구름의 두께와 색은 어떻게 달라지나요?']}
   ];
 
   var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
@@ -265,7 +240,6 @@
 
   function setStep(n){
     step=n;
-    document.getElementById('sheet').innerHTML=STEPS[n].sheet;
     document.getElementById('look').innerHTML=STEPS[n].look.map(function(t){return '<li>'+t+'</li>';}).join('');
     var tabs=document.querySelectorAll('.tab');
     for(var i=0;i<tabs.length;i++) tabs[i].setAttribute('aria-pressed', String(Number(tabs[i].dataset.s)===n));
@@ -343,10 +317,10 @@
     ctx.fillStyle='#ffd43b';ctx.beginPath();ctx.arc(95,85,38,0,6.3);ctx.fill();
     ctx.globalAlpha=1;
 
-    /* 찬 공기 경계 */
+    /* 응결이 시작되는 높이 */
     ctx.setLineDash([10,9]);ctx.strokeStyle='rgba(20,48,74,.45)';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(350,BASE+12);ctx.lineTo(W,BASE+12);ctx.stroke();ctx.setLineDash([]);
-    label('높은 상공 (찬 공기)',360,BASE-8,19,'#14304a','left','rgba(255,255,255,.75)');
+    label('높은 상공 (온도가 낮음)',360,BASE-8,19,'#14304a','left','rgba(255,255,255,.75)');
 
     /* 구름: 밑면은 평평하고, 두꺼울수록 밑면이 어둡다. 꼭대기는 햇빛을 받아 희다. */
     var ch=cloudH(), cw=cloudW(), anvil=Math.max(0,ks-0.45)/0.55;
@@ -394,8 +368,7 @@
     ctx.beginPath();ctx.moveTo(TERR[0][0],TERR[0][1]);
     for(i=1;i<TERR.length;i++) ctx.lineTo(TERR[i][0],TERR[i][1]);ctx.stroke();
 
-    label('남해 바다',40,668,26,'#ffffff','left');
-    label('해수온 '+T.toFixed(1)+'℃',40,699,21,'#ffffff','left');
+    label('남해 수온 '+T.toFixed(1)+'℃',40,683,21,'#ffffff','left');
     label('경남의 산지',800,600,24,'#ffffff','center');
 
     /* 바람 화살표 */
