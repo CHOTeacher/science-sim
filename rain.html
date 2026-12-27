@@ -156,9 +156,9 @@
   <section class="card steps" aria-label="단계별 관찰">
     <div class="tabs" id="tabs">
       <button class="tab" data-s="0" aria-pressed="true">전체 보기</button>
-      <button class="tab" data-s="1" aria-pressed="false">① 바다</button>
-      <button class="tab" data-s="2" aria-pressed="false">② 산</button>
-      <button class="tab" data-s="3" aria-pressed="false">③ 높은 상공</button>
+      <button class="tab" data-s="1" aria-pressed="false">Ⓐ 바다</button>
+      <button class="tab" data-s="2" aria-pressed="false">Ⓑ 산</button>
+      <button class="tab" data-s="3" aria-pressed="false">Ⓒ 높은 상공</button>
     </div>
     <div class="step-body">
       <div class="box look"><h3>이렇게 관찰해요</h3><ul id="look"></ul></div>
@@ -403,7 +403,7 @@
       ctx.strokeRect(rg[0]+3,rg[1]+3,rg[2]-6,rg[3]-6);ctx.setLineDash([]);
       var bx=rg[0]+30, by=rg[1]+30;
       ctx.fillStyle='#d9480f';ctx.beginPath();ctx.arc(bx,by,21,0,6.3);ctx.fill();
-      label(String(step),bx,by+1,25,'#ffffff','center');
+      label('ABC'.charAt(step-1),bx,by+1,25,'#ffffff','center');
     }
   }
 
