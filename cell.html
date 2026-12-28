@@ -195,7 +195,6 @@
   #test .login label { display: flex; align-items: center; gap: 14px; font-weight: 700; }
   #test .login input { width: 180px; min-height: 52px; padding: 0 14px; border: 2px solid #6d7f9f; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 24px; letter-spacing: 4px; }
   #test .login input:focus { outline: 4px solid #ffb52e; outline-offset: 2px; }
-  #test .login .pin { -webkit-text-security: disc; }
   #test .login .nav { margin-top: 6px; }   /* 태블릿 자판에 가리지 않게 입력 칸 바로 아래에 둔다 */
   #testTitle { margin: 0; font-weight: 700; color: var(--main); }
   body.testing .switch, body.testing footer, body.testing .panel:not(#test) { display: none; }
@@ -617,6 +616,7 @@
   const SERVER = "https://script.google.com/macros/s/AKfycbyOwmDFXgGDoDGE549moL4hGfoIXU1DedlF4hG6p3N2HYvaAfR3AKL-CSAa6KE7xNVhwA/exec";
   let me = null;             // 로그인한 학생: 학번, 로그인 표, 저장 번호
   let saved = null;          // 풀던 평가. 화면을 닫아도 남겨 두었다가 이어서 푼다
+  let past = [];             // 평가를 다시 한 학생의 앞선 점수(처음에 맞힌 문제 수). 선생님 현황판에 나온다
   let test = null;           // 평가를 푸는 중이면 문제와 답이 들어 있다
   let cell = "animal";
   let level = -1;           // 구성 단계를 보는 중이면 0~4, 세포를 보는 중이면 -1
@@ -2693,7 +2693,8 @@
     showResult();
   }
   const topicList = topics => node("ul", { class: "plain short" }, ...topics.map(i => node("li", {}, TOPICS[i].name)));
-  function showResult() {
+  // 끝낸 뒤 다시 들어온 학생(retake)에게는 처음부터 다시 평가하는 버튼도 보여 준다
+  function showResult(retake) {
     const { wrong, first, missed, round } = test, all = TOPICS.length;
     test.back = showResult;
     remember("result", 0, true);
@@ -2702,7 +2703,9 @@
       node("p", { class: "big" }, "모두 다 맞혔어요. 축하합니다"),
       node("p", { class: "big" }, `처음에 맞힌 문제 ${first} / ${all}`),
       ...(missed.length ? [node("p", {}, "다시 배워서 맞힌 내용이에요."), topicList(missed)] : []), ...mine,
-      node("div", { class: "nav" }, node("button", { class: "main", on: me ? logOut : closeTest }, "나가기")));
+      ...(retake ? [node("p", {}, "평가를 처음부터 다시 할 수 있어요. 지난 점수는 선생님께 남아 있어요.")] : []),
+      node("div", { class: "nav" }, ...(retake ? [node("button", { on: () => { past.push(first); startTest(); } }, "다시 평가하기")] : []),
+        node("button", { class: "main", on: me ? logOut : closeTest }, "나가기")));
     testScreen(true, node("h2", {}, round ? "다시 풀기를 마쳤어요" : "평가를 마쳤어요"),
       node("p", { class: "big" }, round ? `지금까지 맞힌 내용 ${all - wrong.length} / ${all}` : `처음에 맞힌 문제 ${first} / ${all}`),
       node("p", {}, "틀린 문제의 내용이에요. 장면을 다시 보고 풀어 보세요."),
@@ -2769,7 +2772,7 @@
   }
   function resumeTest({ at, lesson, first, missed, round, wrong, i, items }) {
     test = { first, missed, round, wrong: wrong.map(([topic, n]) => ({ topic, n })), items: [], i: 0, done: true, scene: null };
-    if (at === "result") return showResult();
+    if (at === "result") return showResult(true);
     if (at === "lesson") return startLearning(lesson);
     const list = items.map(([topic, n, v]) => {
       const item = newItem(topic, n);
@@ -2780,12 +2783,12 @@
   }
 
   // ---------- 로그인과 저장 ----------
-  // 비번은 로그인할 때 한 번만 보내고 어디에도 남기지 않는다. 아직 보내지 못한 기록만 이 기기에 잠시 둔다
+  // 학번만으로 들어온다. 선생님이 연 학급만 들어올 수 있고, 아직 보내지 못한 기록만 이 기기에 잠시 둔다
   const wait = ms => new Promise(done => setTimeout(done, ms));
   const box = id => `cell-test-${id}`;
   const keep = (id, value) => { try { value ? localStorage.setItem(box(id), JSON.stringify(value)) : localStorage.removeItem(box(id)); } catch { /* 저장할 수 없는 기기 */ } };
   const kept = id => { try { return JSON.parse(localStorage.getItem(box(id))); } catch { return null; } };
-  const packed = () => JSON.stringify({ found: [...found].sort(), levels: [...seenLevels].sort(), test: saved });
+  const packed = () => JSON.stringify({ found: [...found].sort(), levels: [...seenLevels].sort(), test: saved, ...(past.length ? { past } : {}) });
 
   async function ask(body) {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
@@ -2825,7 +2828,7 @@
     const { id, token, rev, data } = who;
     try {
       const reply = await ask({ do: "save", id, token, rev, data });
-      if (reply.why === "login") return again(who, "로그인한 지 오래되었거나 비번이 바뀌었어요. 다시 로그인하면 이어서 할 수 있어요.");
+      if (reply.why === "login") return again(who, "로그인한 지 오래되었어요. 다시 로그인하면 이어서 할 수 있어요.");
       if (reply.why === "closed") return again(who, "선생님이 평가를 닫았어요. 다음에 선생님이 열면 다시 로그인해서 이어서 할 수 있어요.");
       if (!reply.ok) throw new Error(reply.why);
       fails = 0;
@@ -2846,6 +2849,7 @@
   // 학생이 바뀌어도 앞 학생의 기록이 섞이지 않게 모두 비운다
   function forget() {
     me = saved = null;
+    past = [];
     clearTimeout(sendTimer);
     sendTimer = fails = 0;
     found.clear();
@@ -2874,32 +2878,33 @@
   }
 
   const TROUBLE = {
-    wrong: "학번이나 비번이 맞지 않아요. 다시 확인해 보세요. 비번을 잊었으면 선생님께 물어보세요.",
-    blocked: "여러 번 틀려서 잠시 막았어요. 3분 뒤에 다시 해 보세요. 비번을 잊었으면 선생님께 물어보세요.",
+    wrong: "목록에 없는 학번이에요. 다시 확인해 보세요. 맞게 넣었으면 선생님께 말씀드리세요.",
     closed: "지금은 로그인할 수 없어요. 선생님이 평가를 열면 들어올 수 있어요.",
     net: "연결되지 않았어요. 인터넷을 확인하고 다시 눌러 주세요."
   };
-  function showLogin(then, text = "학번과 비번을 넣으면 푼 것이 저장되고, 다음에 이어서 할 수 있어요.") {
+  function showLogin(then, text = "학번을 넣으면 푼 것이 저장되고, 다음에 이어서 할 수 있어요.") {
     stopScene();
     const input = (id, name, more) => node("label", {}, node("span", {}, name), node("input", { id, inputmode: "numeric", maxlength: 4, autocomplete: "off", ...more }));
-    const form = node("form", { class: "login" }, input("loginId", "학번"), input("loginPin", "비번", { class: "pin" }),
+    const form = node("form", { class: "login" }, input("loginId", "학번"),
       node("p", { id: "loginSay", role: "alert" }),
       node("div", { class: "nav" }, node("button", { on: closeTest }, "살펴보기로 돌아가기"), node("button", { class: "main", type: "submit" }, "로그인")));
     form.addEventListener("submit", e => { e.preventDefault(); logIn(then); });
+    // 비번이 없으므로, 번호를 잘못 넣어 다른 학생의 기록으로 들어가지 않게 몇 반 몇 번인지 보여 준다
+    form.addEventListener("input", () => { const id = $("loginId").value.trim(); $("loginSay").textContent = /^\d{4}$/.test(id) ? `${id[0]}학년 ${id[1]}반 ${Number(id.slice(2))}번이 맞나요? 맞으면 로그인을 누르세요.` : ""; });
     testScreen(true, node("h2", {}, "로그인"), node("p", {}, text), form);
     $("loginId").focus();
   }
   async function logIn(then) {
-    const id = $("loginId").value.trim(), pin = $("loginPin").value.trim(), form = $("loginId").form, go = form.querySelector(".main");
+    const id = $("loginId").value.trim(), form = $("loginId").form, go = form.querySelector(".main");
     const say = text => { $("loginSay").textContent = text; };
     if (go.disabled) return;
-    if (!/^\d{4}$/.test(id) || !/^\d{4}$/.test(pin)) return say("학번과 비번은 모두 숫자 4자리예요.");
+    if (!/^\d{4}$/.test(id)) return say("학번은 숫자 4자리예요. 예: 1학년 1반 1번은 1101");
     go.disabled = true;
     say("확인하고 있어요. 잠시 기다려 주세요.");
     let reply = null;
     for (let i = 0; i < 4 && !(reply && (reply.ok || TROUBLE[reply.why])); i++) {
       if (i) await wait(1000 * i + Math.random() * 2000);   // 한꺼번에 몰리면 조금씩 때를 나누어 다시 해 본다
-      reply = await ask({ do: "login", id, pin }).catch(() => null);
+      reply = await ask({ do: "login", id }).catch(() => null);
     }
     if (!form.isConnected) return;   // 기다리는 동안 다른 화면으로 갔다
     go.disabled = false;
@@ -2910,6 +2915,7 @@
     me = { id, token: reply.token, rev: newer ? local.rev : reply.rev, sent: reply.rev, data: newer ? local.data : reply.data };
     const old = me.data ? JSON.parse(me.data) : {};
     saved = old.test || null;
+    past = old.past || [];
     (old.found || []).filter(k => PARTS[k]).forEach(k => found.add(k));
     (old.levels || []).forEach(k => seenLevels.add(k));
     if (newer) sendIn(Math.random() * 3000);
